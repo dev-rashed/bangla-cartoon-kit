@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="fonts.css"></head>
+<body style="margin:0;background:#9cc7e8"><canvas id="c"></canvas>
+<script type="module">
+import * as T from "./toon.js";
+const keys = Object.keys(T.BN), cols = 7, rows = Math.ceil(keys.length * 2 / cols), cw = 300, ch = 520;
+const c = document.getElementById("c"); c.width = cols * cw; c.height = rows * ch;
+const g = c.getContext("2d"); g.font = "28px 'Hind Siliguri'"; g.fillStyle = "#222";
+const exprs = ["neutral","grin","laugh","shock","smile","stern","nervous"];
+keys.forEach((k, i) => {
+  for (const view of [0, 1]) {
+    const n = i * 2 + view, x = (n % cols) * cw, y = Math.floor(n / cols) * ch;
+    g.save(); g.translate(x, y + 10); g.scale(cw / 600, cw / 600);
+    const p = new T.Pen(g);
+    if (view === 0) T.bodyFront(p, T.BN[k], { mode: "stand", expr: exprs[i % exprs.length], facing: 1, seed: i + 3, wave: i % 3 === 0 ? 0.5 : undefined });
+    else T.bodySide(p, T.BN[k], { mode: "march", phase: 0.2, stride: 0.6, stomp: 0.5, expr: "smile", seed: i + 3 });
+    g.restore(); g.fillStyle = "#222"; g.fillText(k + (view ? " (side)" : ""), x + 10, y + ch - 12);
+  }
+});
+window.done = true;
+</script></body></html>
