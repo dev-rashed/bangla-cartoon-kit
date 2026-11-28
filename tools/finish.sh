@@ -15,7 +15,7 @@ echo "mix was ${I} LUFS, gain ${G} dB"
 VF="format=yuv420p"
 if [ -f out/captions.ass ]; then VF="ass=out/captions.ass:fontsdir=${FONTS}:shaping=complex,format=yuv420p"; fi
 ffmpeg -v error -y -framerate 30 -i "$FR/f%04d.jpg" -i out/audio_final.wav -map 0:v -map 1:a -vf "$VF" \
-  -c:v libx264 -preset veryfast -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart \
+  -c:v libx264 -preset veryfast -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -ac 2 -shortest -movflags +faststart \
   -metadata title="$TITLE" "out/${SLUG}.mp4"
 # 3) QA
 echo "--- QA ---"
