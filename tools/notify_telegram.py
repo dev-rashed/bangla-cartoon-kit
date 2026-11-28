@@ -3,14 +3,17 @@
 
   # one-time: find the owner's chat id after they send /start to the bot
   python3 notify_telegram.py --setup
-  # after each video: text + thumbnail + the video itself (uploaded straight to Telegram, no public link needed)
-  python3 notify_telegram.py --text out/notify.txt [--photo out/thumb_youtube.jpg] [--video out/video.mp4]
+  # after each video: any sequence of messages, sent in the order given; a --photo right after a --text
+  # carries that text as its caption when it fits (1024 chars), else the text goes as its own message first
+  python3 notify_telegram.py --text out/tg_header.txt --video out/video.mp4 \
+      --text out/tg_youtube.txt --photo out/thumb_youtube.jpg \
+      --text out/tg_facebook.txt --photo out/cover_vertical.jpg
 
 Credentials, first found wins: env TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID, then ~/.config/bangla-golpo/telegram.json
 ({"token": "...", "chat_id": "..."}). Never commit them. Needs api.telegram.org in Claude's allowed domains.
 Limits: message text 4096 chars, photo caption 1024, bot uploads up to 50 MB (larger videos are skipped with a note).
 """
-import argparse, json, mimetypes, os, sys, urllib.request, uuid
+import json, mimetypes, os, sys, urllib.request, uuid
 
 CFG = os.path.expanduser("~/.config/bangla-golpo/telegram.json")
 
@@ -47,26 +50,40 @@ def call(tok, method, fields=None, files=None):
     return r["result"]
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--setup", action="store_true"); ap.add_argument("--text"); ap.add_argument("--photo"); ap.add_argument("--video")
-    a = ap.parse_args()
-    if a.setup:
+    argv = sys.argv[1:]
+    if "--setup" in argv:
         tok, _ = creds(need_chat=False); me = call(tok, "getMe")
         ups = call(tok, "getUpdates")
         chats = {str(u["message"]["chat"]["id"]): u["message"]["chat"].get("first_name", "") for u in ups if "message" in u}
         print(f"bot @{me['username']}; chats that wrote to it: {chats or 'none yet: send /start to the bot, then run again'}")
         return
-    tok, chat = creds()
-    text = open(a.text, encoding="utf-8").read().strip() if a.text else "🎬 নতুন ভিডিও তৈরি"
-    call(tok, "sendMessage", {"chat_id": chat, "text": text[:4096], "disable_web_page_preview": True})
-    if a.photo and os.path.exists(a.photo):
-        call(tok, "sendPhoto", {"chat_id": chat, "caption": "থাম্বনেইল"}, {"photo": a.photo})
-    if a.video and os.path.exists(a.video):
-        if os.path.getsize(a.video) <= 49 * 1024 * 1024:
-            call(tok, "sendVideo", {"chat_id": chat, "supports_streaming": "true"}, {"video": a.video})
-        else:
-            call(tok, "sendMessage", {"chat_id": chat, "text": "ভিডিওটি ৫০ MB-এর বেশি, তাই চ্যাট থেকে ডাউনলোড করুন।"})
-    print("telegram: sent")
+    steps, i = [], 0
+    while i < len(argv):
+        if argv[i] not in ("--text", "--photo", "--video") or i + 1 >= len(argv): sys.exit(f"bad argument: {argv[i]}")
+        steps.append((argv[i][2:], argv[i + 1])); i += 2
+    if not steps: sys.exit(__doc__)
+    tok, chat = creds(); pending = None
+    def flush():
+        nonlocal pending
+        if pending: call(tok, "sendMessage", {"chat_id": chat, "text": pending[:4096], "disable_web_page_preview": True}); pending = None
+    for kind, val in steps:
+        if kind == "text":
+            flush(); pending = open(val, encoding="utf-8").read().strip() if os.path.exists(val) else val
+        elif kind == "photo":
+            if not os.path.exists(val): continue
+            cap = ""
+            if pending and len(pending) <= 1024: cap, pending = pending, None
+            flush(); call(tok, "sendPhoto", {"chat_id": chat, "caption": cap}, {"photo": val})
+        elif kind == "video":
+            if not os.path.exists(val): continue
+            cap = ""
+            if pending and len(pending) <= 1024: cap, pending = pending, None
+            flush()
+            if os.path.getsize(val) <= 49 * 1024 * 1024:
+                call(tok, "sendVideo", {"chat_id": chat, "caption": cap, "supports_streaming": "true"}, {"video": val})
+            else:
+                call(tok, "sendMessage", {"chat_id": chat, "text": (cap + "\n\n" if cap else "") + "ভিডিওটি ৫০ MB-এর বেশি, তাই চ্যাট থেকে ডাউনলোড করুন।"})
+    flush(); print("telegram: sent")
 
 if __name__ == "__main__":
     main()

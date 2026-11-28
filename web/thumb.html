@@ -1,0 +1,68 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="fonts.css">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style></head>
+<body><canvas id="c"></canvas>
+<script type="module">
+// Thumbnail / cover composer. Config comes as JSON in location.hash (see tools/thumbnail.mjs).
+// Layers: scene still (cover-crop, light grade) -> big characters with white sticker outline -> outlined Bangla title + badge.
+import * as T from "./toon.js";
+const cfg = JSON.parse(decodeURIComponent(location.hash.slice(1)));
+const [W, H] = cfg.size; const portrait = H > W;
+const c = document.getElementById("c"); c.width = W; c.height = H; const g = c.getContext("2d");
+await Promise.all(["800 80px 'Baloo Da 2'", "700 40px 'Hind Siliguri'"].map((f) => document.fonts.load(f, "বাংলা")));
+const img = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+
+// 1 background: still, cover-cropped around cfg.bgFocus (0..1, default centre), slightly darkened + vignette
+if (cfg.bg) {
+  const b = await img(cfg.bg); const s = Math.max(W / b.width, H / b.height) * (cfg.bgZoom ?? 1.0);
+  const fx = cfg.bgFocus?.[0] ?? 0.5, fy = cfg.bgFocus?.[1] ?? 0.45;
+  const dw = b.width * s, dh = b.height * s;
+  g.filter = `blur(${Math.round(H * (cfg.bgBlur ?? 0.006))}px) saturate(1.25)`;
+  g.drawImage(b, Math.min(0, Math.max(W - dw, W / 2 - fx * dw)), Math.min(0, Math.max(H - dh, H / 2 - fy * dh)), dw, dh);
+  g.filter = "none";
+} else { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, "#ffb347"); gr.addColorStop(1, "#ff6f3c"); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+const shade = g.createLinearGradient(0, 0, portrait ? 0 : W, portrait ? H : 0);
+shade.addColorStop(0, "rgba(20,10,30,0.55)"); shade.addColorStop(0.55, "rgba(20,10,30,0.15)"); shade.addColorStop(1, "rgba(20,10,30,0.05)");
+g.fillStyle = shade; g.fillRect(0, 0, W, H);
+
+// 2 characters: drawn large with the cast library, cropped by the frame edge, white sticker outline + soft shadow
+const sticker = (src, r) => {
+  const o = document.createElement("canvas"); o.width = src.width + 4 * r; o.height = src.height + 4 * r; const q = o.getContext("2d");
+  for (let a = 0; a < 24; a++) { const t = (a / 24) * Math.PI * 2; q.drawImage(src, 2 * r + Math.cos(t) * r, 2 * r + Math.sin(t) * r); }
+  q.globalCompositeOperation = "source-in"; q.fillStyle = "#ffffff"; q.fillRect(0, 0, o.width, o.height);
+  q.globalCompositeOperation = "source-over"; q.drawImage(src, 2 * r, 2 * r); return o;
+};
+for (const ch of cfg.chars ?? []) {
+  const outfit = { ...(T.BN[ch.preset] ?? T.BN.farmer), ...(ch.outfit ?? {}) };
+  const ph = Math.round(H * (ch.h ?? (portrait ? 0.95 : 1.55))), pw = Math.round(ph * 0.6), sc = ph / 1000;
+  const cv = document.createElement("canvas"); cv.width = pw; cv.height = ph; const q = cv.getContext("2d");
+  if (ch.flip) { q.translate(pw, 0); q.scale(-1, 1); }
+  q.scale(sc, sc);
+  T.bodyFront(new T.Pen(q), outfit, { mode: "stand", expr: ch.expr ?? "shock", facing: ch.facing ?? (ch.flip ? 1 : -1), seed: ch.seed ?? 3, wave: ch.wave, tilt: ch.tilt ?? 0, headTilt: ch.tilt ?? 0 });
+  const st = sticker(cv, Math.max(6, Math.round(H * 0.012)));
+  const x = ch.x * W - st.width / 2, y = ch.y * H;            // ch.y = top of the figure, as a fraction of H
+  g.save(); g.shadowColor = "rgba(0,0,0,0.45)"; g.shadowBlur = H * 0.03; g.shadowOffsetY = H * 0.01;
+  g.translate(x + st.width / 2, y); g.rotate(((ch.rot ?? 0) * Math.PI) / 180); g.drawImage(st, -st.width / 2, 0); g.restore();
+}
+
+// 3 title: big outlined Baloo Da 2, first line yellow, wraps to <= 3 lines inside the text box
+const box = cfg.textBox ?? (portrait ? [0.06, 0.05, 0.88, 0.3] : [0.04, 0.12, 0.54, 0.76]);
+const [bx, by, bw, bh] = [box[0] * W, box[1] * H, box[2] * W, box[3] * H];
+const wrap = (t, f) => { g.font = f; const out = []; let cur = ""; for (const w of t.split(/\s+/)) { const n = cur ? cur + " " + w : w; if (g.measureText(n).width <= bw || !cur) cur = n; else { out.push(cur); cur = w; } } if (cur) out.push(cur); return out; };
+let size = Math.round(H * (portrait ? 0.085 : 0.17)), lines;
+for (let i = 0; i < 20; i++) { lines = wrap(cfg.title, `800 ${size}px 'Baloo Da 2'`); if (lines.length <= 3 && lines.length * size * 1.08 <= bh * 0.8) break; size = Math.round(size * 0.92); }
+g.save(); g.translate(bx, by); g.rotate(((cfg.tilt ?? -3) * Math.PI) / 180);
+let y = 0;
+if (cfg.badge) {
+  const bf = `700 ${Math.round(size * 0.34)}px 'Hind Siliguri'`; g.font = bf; const tw = g.measureText(cfg.badge).width, pad = size * 0.18, bhh = size * 0.5;
+  g.fillStyle = "#d62828"; g.beginPath(); g.roundRect(0, 0, tw + pad * 2, bhh, bhh * 0.3); g.fill(); g.lineWidth = size * 0.05; g.strokeStyle = "#ffffff"; g.stroke();
+  g.fillStyle = "#ffffff"; g.textBaseline = "middle"; g.fillText(cfg.badge, pad, bhh * 0.55); y = bhh + size * 0.25;
+}
+g.font = `800 ${size}px 'Baloo Da 2'`; g.textBaseline = "top"; g.lineJoin = "round";
+lines.forEach((ln, i) => {
+  g.lineWidth = size * 0.2; g.strokeStyle = "#1b0f1e"; g.shadowColor = "rgba(0,0,0,0.5)"; g.shadowBlur = size * 0.12; g.shadowOffsetY = size * 0.05;
+  g.strokeText(ln, 0, y); g.shadowColor = "transparent";
+  g.fillStyle = i === 0 ? (cfg.accent ?? "#FFD43B") : "#ffffff"; g.fillText(ln, 0, y); y += size * 1.08;
+});
+g.restore();
+window.done = true;
+</script></body></html>
