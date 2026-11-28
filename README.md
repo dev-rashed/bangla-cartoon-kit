@@ -11,6 +11,7 @@ synthesized folk music + SFX, rendered headless with three.js r160 + Playwright 
 | `tools/eleven_tts.py` | run on your own PC: ElevenLabs v3/v4 Bangla voice + character timestamps |
 | `tools/captions.py` | Bangla captions (.ass, word pop) |
 | `tools/render.mjs`, `serve.mjs`, `shoot.mjs`, `sheet.py` | frames, test pages, contact sheets |
+| `tools/thumbnail.py` | YouTube 1280x720 thumbnail and 1080x1920 Shorts/Reels cover with Bangla title |
 | `tools/audio.py`, `mix.py`, `finish.sh` | music/SFX stems from cues.json, 50 % level lock, loudness + encode + QA |
 | `web/engine.js` | renderer, toon materials, cards, ink, grade, DOF, light presets |
 | `web/toon.js` | 2D cast (Pen API) + Bengali wardrobe & presets `BN.*` |

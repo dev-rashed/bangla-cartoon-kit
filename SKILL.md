@@ -148,6 +148,22 @@ Run `python3 tools/captions.py work/phrases.json out/captions.ass --style pop`: 
 - Run `bash tools/finish.sh "<Title>"`. It applies one gain to about −14 LUFS plus a −1 dBFS limiter, encodes H.264 CRF 17 + AAC, burns captions, runs freeze/black and loudness QA, and writes `out/qa_sheet.jpg`. Look at the sheet. A frozen span ≥ 0.4 s, any black frame, or an empty shot needs a fix; re-render only the affected frames.
 - Deliver the MP4 with SendUserFile, with a few lines on what each shot shows. Offer tweaks, a caption style change, or the next idea.
 
+## Stage 5: Publishing pack (always, right after the MP4)
+Write `out/publish.md` and send it together with the two thumbnails (SendUserFile). Also paste its text in the reply so the user can copy it straight away. Use the user's channel or page name wherever it fits. Never present a folk tale as history.
+
+1. **YouTube**
+   - **Title**: Bangla, at most 70 characters, so search results don't cut it. Use a curiosity line built on the hook or twist, without giving the twist away. Add no `#Shorts` to the title.
+   - **Description**: 2-3 Bangla lines that set up the story but don't spoil the ending. Then one line giving the story type (লোককথা, ইতিহাস or কিংবদন্তি), then "আরও গল্পের জন্য চ্যানেলটি সাবস্ক্রাইব করুন" (subscribe to the channel for more stories). End with 3-5 hashtags, `#Shorts` first; YouTube shows the first three above the title.
+   - **Tags**: 10-15, mixing Bangla and English: বাংলা গল্প, বাংলা কার্টুন, লোককথা, story-specific words, bangla cartoon, bangla golpo, and the channel name.
+   - **Settings**: category Film & Animation. "Made for kids" is a legal choice the creator makes: ask once if you don't know it, and never decide it yourself.
+2. **Thumbnails**: from `frames/`, pick the most expressive close-up, a reaction shot with big faces. Never pick a wide shot. Then write a short Bangla hook of 3-6 words that differs from the title and promises only what the video delivers, and run:
+   - `python3 tools/thumbnail.py frames/fNNNN.jpg out/thumb_youtube.jpg "<hook>" "<story type>"`, which makes the 1280x720 YouTube thumbnail.
+   - The same command with `--size 1080x1920` and `out/cover_vertical.jpg`, which makes the Shorts/Reels cover.
+   
+   Look at both images before sending them.
+3. **Facebook Reel**: the caption is a 1-2 line Bangla hook, then a question that invites comments (e.g. "আপনি হলে কী উত্তর দিতেন?", what would you have answered?), then 3-5 hashtags including the page's own tag. Add a short feed-post version (2-3 lines) for sharing to the page.
+4. **Publishing**: if a posting connector is connected (Windsor.ai or the user's own), offer to upload as private or scheduled. Publish only after the user says yes.
+
 ## Engine notes (for editing the kit)
 - Passes: colour (MSAA HalfFloat) → normal + linear depth (material swap: world → normals, cards → alpha-tested mask with zero normal, sky/backdrops/blobs/soft FX hidden) → ink + grade (saturation, lift/gain, vignette, flash, fade) → 48-tap lens blur with a per-sample CoC test → screen. Fog is off during the ND pass. Shadows are PCF soft, centred per frame by `shadow.at`.
 - Ink goes on the near side of depth jumps and on normal creases. Card neighbours are skipped (cards have their own outlines), and ink fades at 70-240 m.
