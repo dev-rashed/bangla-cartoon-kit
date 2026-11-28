@@ -162,7 +162,26 @@ Write `out/publish.md` and send it together with the two thumbnails (SendUserFil
    
    Look at both images before sending them.
 3. **Facebook Reel**: the caption is a 1-2 line Bangla hook, then a question that invites comments (e.g. "আপনি হলে কী উত্তর দিতেন?", what would you have answered?), then 3-5 hashtags including the page's own tag. Add a short feed-post version (2-3 lines) for sharing to the page.
-4. **Publishing**: if a posting connector is connected (Windsor.ai or the user's own), offer to upload as private or scheduled. Publish only after the user says yes.
+4. **Publishing**: the user publishes by hand from the pack. Don't upload anywhere unless they ask.
+
+## Stage 6: Notify the owner (always, last)
+1. **Public links.** Run `bash tools/share_media.sh <slug> out/<video>.mp4 out/thumb_youtube.jpg out/cover_vertical.jpg`. It prints one public raw link per file, kept on the kit repo's `media` branch; the branch keeps the newest 12 videos and stays one commit.
+   - It needs push access to the kit repo. If the push is refused, call add_repo for the repo with push access and retry once.
+   - If it's still refused, skip the links and say so.
+   - The links are unlisted but public to anyone who has them. If the user said the video must stay private, skip this step.
+2. **The message**, in Bangla, short:
+   - 🎬 নতুন ভিডিও তৈরি (new video ready): <title>
+   - The video link and the thumbnail link.
+   - The YouTube title; the description's first line; the tags, comma-separated.
+   - The Facebook caption.
+   - "সব বিস্তারিত চ্যাটে আছে।" (All the details are in the chat.)
+3. **WhatsApp**, if a WhatsApp connector is connected. Search your tools with ToolSearch for `whatsapp` (Bird, Sent, Inkbox or similar) and use only what its tools describe.
+   - The owner's number comes from the user, in international form (e.g. +8801XXXXXXXXX). Ask once if it isn't in the request or the chat, and never guess it.
+   - Business-started WhatsApp messages need a template that Meta has approved. Use the user's approved template (ask its name once), filling the title and links as its variables.
+   - Plain text works only if the owner messaged that WhatsApp number in the last 24 hours.
+   - If sending fails or there's no template, tell the user what's missing (a sender number, a template), and fall back to step 4.
+   - Never send to anyone but the owner.
+4. **Phone notification**, always, even when WhatsApp worked. Call PushNotification with one line under 200 characters, e.g. `🎬 "<title>" ready — video, thumbnail and YouTube/Facebook text are in the chat`.
 
 ## Engine notes (for editing the kit)
 - Passes: colour (MSAA HalfFloat) → normal + linear depth (material swap: world → normals, cards → alpha-tested mask with zero normal, sky/backdrops/blobs/soft FX hidden) → ink + grade (saturation, lift/gain, vignette, flash, fade) → 48-tap lens blur with a per-sample CoC test → screen. Fog is off during the ND pass. Shadows are PCF soft, centred per frame by `shadow.at`.
