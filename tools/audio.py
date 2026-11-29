@@ -9,7 +9,7 @@ cues.json:
 
 music styles: folk (dotara pluck + tabla-ish dhol + tanpura drone, Bengali folk/baul feel),
               comic (bouncy pizzicato + woodblock), tense (low drone + heartbeat), sad (slow flute-like + drone).
-sfx kinds: whoosh, thunk, pop, ting, sting, flash, splash, thunder, creak, snap, crash, footstep, boing, laugh_hit, swish.
+sfx kinds: whoosh, thunk, pop, ting, sting, flash, splash, thunder, creak, snap, crash, footstep, boing, laugh_hit, swish, rewind.
 ambience kinds: river, rain, birds, village (distant cocks/dogs-like chirps), wind, night (crickets), market (murmur).
 Everything is synthesized here: no samples, no licences to worry about.
 """
@@ -141,6 +141,11 @@ def sfx(kind):
     if kind == "footstep": return drum("khol", 0.2) * 0.6
     if kind == "boing":
         n = int(0.6 * SR); t = np.arange(n) / SR; return np.sin(2 * np.pi * np.cumsum(200 + 120 * np.sin(2 * np.pi * 9 * t) * np.exp(-t * 4)) / SR) * np.exp(-t * 5)
+    if kind == "rewind":   # tape-rewind for the jump back after the opening glimpse
+        n = int(0.7 * SR); t = np.arange(n) / SR
+        f = 900 - 700 * (t / 0.7) ** 0.5
+        chirp = np.sin(2 * np.pi * np.cumsum(f) / SR) * (0.5 + 0.5 * np.sin(2 * np.pi * 22 * t))
+        return (chirp * 0.5 + noise(n, 3000) * 0.4) * np.sin(np.pi * t / 0.7) ** 0.7
     if kind == "laugh_hit": return np.concatenate([drum("ta", 0.12), drum("ta", 0.12), drum("khol", 0.3)])
     raise SystemExit(f"unknown sfx {kind}")
 
