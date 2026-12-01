@@ -4,6 +4,8 @@
   python3 captions.py work/phrases.json out/captions.ass [--style pop|plain] [--font "Hind Siliguri"] [--words 3]
 
 pop   : chunks of up to N words, the word being spoken turns yellow and pops 8 %.
+--overlay "START-END|TEXT" (repeatable, seconds): big on-screen text in the top third, e.g. the opening question
+          (0-2.5) and the closing either/or question. Use \\N in TEXT for a line break.
 plain : one phrase at a time, white.
 finish.sh burns it in when out/captions.ass exists (fontsdir = kit fonts, so no system install is needed).
 """
@@ -19,6 +21,7 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Cap,{font},{size},&H00FFFFFF,&H00FFFFFF,&H00261724,&H64000000,-1,0,0,0,100,100,0,0,1,{outline},4,2,70,70,{marginv},1
+Style: Hook,Baloo Da 2,138,&H003CE6FF,&H00FFFFFF,&H00261724,&H78000000,-1,0,0,0,100,100,0,0,1,11,6,8,50,50,280,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
@@ -34,6 +37,7 @@ def main():
     ap.add_argument("--style", default="pop"); ap.add_argument("--font", default="Hind Siliguri")
     ap.add_argument("--size", type=int, default=86); ap.add_argument("--words", type=int, default=3)
     ap.add_argument("--marginv", type=int, default=430)
+    ap.add_argument("--overlay", action="append", default=[], help='"START-END|TEXT" in seconds, repeatable')
     a = ap.parse_args()
     P = json.load(open(a.phrases, encoding="utf-8"))["phrases"]
     lines = [HEAD.format(font=a.font, size=a.size, outline=7, marginv=a.marginv)]
@@ -52,6 +56,10 @@ def main():
                 nxt = ch[k + 1]["start"] if k + 1 < len(ch) else (chunks[ci + 1][0]["start"] if ci + 1 < len(chunks) else p["end"] + 0.2)
                 txt = " ".join((YEL + x["word"] + RST) if j == k else x["word"] for j, x in enumerate(ch))
                 lines.append(f"Dialogue: 0,{ts(t0)},{ts(nxt)},Cap,,0,0,0,,{txt}")
+    for ov in a.overlay:
+        span, txt = ov.split("|", 1); t0, t1 = (float(x) for x in span.split("-"))
+        pop = r"{\fad(120,150)\t(0,180,\fscx112\fscy112)\t(180,320,\fscx100\fscy100)}"
+        lines.append(f"Dialogue: 1,{ts(t0)},{ts(t1)},Hook,,0,0,0,,{pop}{txt}")
     open(a.out, "w", encoding="utf-8").write("\n".join(lines) + "\n")
     print("wrote", a.out)
 
