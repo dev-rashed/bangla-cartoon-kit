@@ -14,6 +14,10 @@ synthesized folk music + SFX, rendered headless with three.js r160 + Playwright 
 | `tools/notify_telegram.py` | free owner notification via a Telegram bot: ordered messages (video, YouTube text + thumbnail, Facebook text + cover) |
 | `tools/share_media.sh` | public links for the finished video and thumbnails (kit repo `media` branch, newest 12) |
 | `tools/thumbnail.mjs` + `web/thumb.html` | YouTube 1280x720 thumbnail / 1080x1920 cover: scene still, big sticker-outlined characters, outlined Bangla title |
+| `tools/hookscore_bn.py` + `hooks_bn.json` | score 5 Bangla hook drafts (on-screen question ‖ spoken line) against 12 story-hook formulas; pick the top 2 |
+| `tools/pack_lint.py` | lint the publishing pack as one unit: title ↔ thumbnail duplication, length cuts, tags, Facebook fold, either/or question, pinned comment |
+| `tools/retention_bn.py` | read a YouTube/Facebook retention curve: hold at 2 s / 3 s, cliffs with the line being spoken, end hold, rewatches |
+| `templates/voice_bn.md` | channel voice profile template (who we talk to, words we never use, what we never claim) |
 | `tools/audio.py`, `mix.py`, `finish.sh` | music/SFX stems from cues.json, 50 % level lock, loudness + encode + QA |
 | `web/engine.js` | renderer, toon materials, cards, ink, grade, DOF, light presets |
 | `web/toon.js` | 2D cast (Pen API) + Bengali wardrobe & presets `BN.*` |
@@ -22,5 +26,7 @@ synthesized folk music + SFX, rendered headless with three.js r160 + Playwright 
 | `web/scene.js` | worked example "মাঝি ও পণ্ডিত" (replace per video) |
 | `fonts/` | Hind Siliguri, Baloo Da 2, Noto Sans Bengali, Galada (SIL OFL) |
 
-Credits: `web/toon.js` is based on `templates/bridge/toon.ts` from github.com/mromidev/claude-animated-shorts (MIT,
+Credits: hook scoring, pack linting, retention reading and the voice profile are adapted from
+github.com/Jakeschincariol/youtube-agent-skill (MIT, see LICENSE-upstream-youtube-agent).
+`web/toon.js` is based on `templates/bridge/toon.ts` from github.com/mromidev/claude-animated-shorts (MIT,
 see LICENSE-upstream-toon). three.js r160 (MIT). Fonts SIL OFL 1.1 (licence files in fonts/).
