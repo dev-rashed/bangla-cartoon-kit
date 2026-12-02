@@ -23,6 +23,8 @@ The look: flat 2D bean-head cartoon characters (canvas cards, plum outlines) in 
 - Audio: music at exactly 50 % of the voice's gated RMS (−6 dB); SFX at 50 % or less, with peaks ≤ 0.7× the voice peak. Mix only with `mix.py`. No ducking, no compression. The only processing on the whole mix is one linear gain plus a limiter, in `finish.sh`.
 - Diegetic text (signs, letters) is in Bangla and must read correctly, not mirrored.
 - Keep a task list. Send a stills contact sheet before the long render.
+- Never invent a number, a result, a date or a source. If a figure would help and you don't have one, ask for it or write the line without it.
+- **The gate.** Every hand-off to the user (ideas, script, voice takes, stills, the MP4, the publishing pack) ends with one plain question: **"চূড়ান্ত করি, নাকি কিছু বদলাবো?"** (finalize, or change something?). Nothing is uploaded or posted without the user's yes.
 
 ## Stage 0: Get the kit
 Always work from the latest kit on GitHub. The copy bundled in this skill folder can be out of date (it may lack `tools/thumbnail.mjs`, `tools/notify_telegram.py`, `tools/share_media.sh` and `web/thumb.html`), so use it only as a last resort. Find the kit in this order:
@@ -42,6 +44,8 @@ Otherwise ask one AskUserQuestion with up to three questions (or plain text if t
 2. **Length**: 30 s (default) or 45 s. Facebook viewers drop off at 4-7 s, so offer nothing longer; make 60 s only if the user insists.
 3. **Captions**: Bangla captions on (default, recommended for Shorts/Reels) or off.
 If the user already gave a hint, skip question 1 and go straight to Stage 2B.
+
+**Channel voice profile.** Before writing ideas, scripts, titles or replies, read the channel's voice profile: the Project doc `claude/channel-voice.md` (Projects tool, `project_read`) when a Project is attached, otherwise `~/.config/bangla-golpo/voice.md`. It says who we talk to, how the narrator sounds, words we never use and what we never claim. If neither exists, fill `templates/voice_bn.md` from what you already know about the channel, ask the user once for 2-3 of their best past scripts or video links to sharpen it, and save it. A script in the wrong voice is worse than none.
 
 ## Stage 2A: 10 ideas (only when the user has no hint)
 Give exactly 10 numbered ideas in Bangla and ask the user to reply with a number (or "আরও"). At least 6 of the 10 are প্রবাদের গল্প (proverb stories): a well-known Bangla proverb whose meaning a short story reveals, with the proverb as the closing line. List them first. Each idea has:
@@ -78,9 +82,12 @@ Write narration only, with no stage directions in the spoken text.
 - **Either/or question (the last 3-4 s, always, after the closing line).** A specific choice between two sides of the story, both spoken and on screen. For example, "আপনি কোন দলে, মাঝি না পণ্ডিত? কমেন্টে লিখুন!" (Whose side are you on, the boatman or the pandit? Write in the comments!). Never write a vague "কেমন লাগলো?" (how did you like it?). The question goes after the নীতিকথা or punch line, which stays the last thing said about the story itself. Keep it under 10 words.
 - Never describe what the viewer already sees.
 
+**Hook first, scored.** Before writing the body, draft 5 hook pairs from 5 different formulas in `tools/hooks_bn.json`, one per line as `ON-SCREEN QUESTION || FIRST SPOKEN LINE` (beat 0 and beat 1). Run `python3 tools/hookscore_bn.py work/hooks.txt`. Fix the weakest property it names and re-score; build the script on the winner. The on-screen question and the spoken line carry the same promise in different words. Never open with filler (আজকের গল্প, চলুন শুনি, বন্ধুরা, অনেক দিন আগের কথা). A low score is a reason to look again, not a ban: the user can still pick another hook.
+
 Reply with:
+- The top 2 hooks with their scores and formula names (one line each), the winner marked.
 - The script in a copyable block, with the word count and estimated length.
-- A one-paragraph visual plan: the shots you'll animate.
+- The visual plan as a beat list, one line per beat: `beat — what is said — [ON SCREEN: what the viewer sees]`. A beat with nothing new to look at is a beat to cut or re-stage.
 - The ask: **"স্ক্রিপ্ট ঠিক আছে? বললে ElevenLabs দিয়ে ভয়েস বানাই।"** (Is the script OK? Say so and I'll make the voice with ElevenLabs.)
 
 Revise until the user approves. The approved text is final: save it as `work/script.txt` and send exactly that text to the TTS, so the timing matches. Then go to Stage 3.5.
@@ -172,8 +179,8 @@ Run `python3 tools/captions.py work/phrases.json out/captions.ass --style pop --
 Write `out/publish.md` and send it together with the two thumbnails (SendUserFile). Also paste its text in the reply so the user can copy it straight away. Use the user's channel or page name wherever it fits. Never present a folk tale as history.
 
 1. **YouTube**
-   - **Title**: Bangla, at most 70 characters, so search results don't cut it. Use a curiosity line built on the hook or twist, without giving the twist away. Add no `#Shorts` to the title.
-   - **Description**: 2-3 Bangla lines that set up the story but don't spoil the ending. Then the নীতিকথা from the closing line. Then one line giving the story type (লোককথা, ইতিহাস or কিংবদন্তি), then "আরও গল্পের জন্য চ্যানেলটি সাবস্ক্রাইব করুন" (subscribe to the channel for more stories). End with 3-5 hashtags, `#Shorts` first; YouTube shows the first three above the title.
+   - **Title**: Bangla, at most 60 characters, with the proverb or the hook's subject inside the first 40 (that's all a phone feed shows). Use a curiosity line built on the hook or twist, without giving the twist away. Add no `#Shorts` to the title. For a proverb story, put the proverb's words in the title: people search the proverb.
+   - **Description**: 2-3 Bangla lines that set up the story but don't spoil the ending. The first two lines are the search snippet: they must contain the words of the title's search query. Then the নীতিকথা from the closing line. Then one line giving the story type (লোককথা, ইতিহাস or কিংবদন্তি), then "আরও গল্পের জন্য চ্যানেলটি সাবস্ক্রাইব করুন" (subscribe to the channel for more stories). End with 3-5 hashtags, `#Shorts` first; YouTube shows the first three above the title.
    - **Tags**: 10-15, mixing Bangla and English: বাংলা গল্প, বাংলা কার্টুন, লোককথা, story-specific words, bangla cartoon, bangla golpo, and the channel name.
    - **Settings**: category Film & Animation. "Made for kids" is a legal choice the creator makes: ask once if you don't know it, and never decide it yourself.
 2. **Thumbnails** (sticker style: scene behind, big characters with a white outline, bold outlined Bangla title). Write two configs and render each with `node tools/thumbnail.mjs <config.json> <out.jpg>`:
@@ -189,6 +196,7 @@ Write `out/publish.md` and send it together with the two thumbnails (SendUserFil
    Look at both images. Re-render if a face is cut, the text touches a character, or the title runs past 3 lines.
 3. **Facebook Reel**: the caption is a 1-2 line Bangla hook, then the নীতিকথা or punch line on its own line (💡 before a moral), then a question that invites comments (e.g. "আপনি হলে কী উত্তর দিতেন?", what would you have answered?), then 3-5 hashtags including the page's own tag. Add a short feed-post version (2-3 lines) for sharing to the page.
 4. **Pinned comment**: the either/or question again, plus the proverb or moral, e.g. "📌 আপনি কোন দলে: মাঝি না পণ্ডিত? 💡 <নীতিকথা>" (whose side are you on: the boatman or the pandit?). The user posts it and pins it right after publishing.
+4b. **Lint the pack.** Write the pack fields to `work/pack.json` (`yt_title`, `yt_description`, `yt_tags`, `thumb_text` with `\n` between lines, `fb_caption`, `pinned_comment`, `question`, `proverb`) and run `python3 tools/pack_lint.py work/pack.json`. It checks the title and thumbnail as one click surface (the thumbnail must not repeat the title's words, at most 4 words, 2 lines), title cuts at 40/60, the description's first lines echo the title, Bangla + banglish tags, the Facebook fold, the either/or question and the pinned comment. Fix every `x` before sending. Also write the 3 search queries this video should win and check the title contains their words; if it doesn't, change the title, not the description.
 5. **Share checklist (first hour)**: share the Reel to your own profile, then to 2-3 Bangla story or folk-tale groups. Suggest the type of group, never named groups you haven't verified. Add a one-line share text for groups that doesn't read as spam. Reply to the first comments within the hour.
 6. **Posting time**: daily at one fixed time. Use the time the user set; if none is set yet, ask once and suggest an evening slot such as 8:30 PM Bangladesh time, since the user's own Page insights are the real guide.
 7. **Publishing**: the user publishes by hand from the pack. Don't upload anywhere unless they ask.
@@ -223,6 +231,14 @@ Write `out/publish.md` and send it together with the two thumbnails (SendUserFil
    - If sending fails or there's no template, tell the user what's missing (a sender number, a template), and fall back to step 4.
    - Never send to anyone but the owner.
 4. **Phone notification**, always, even when WhatsApp worked. Call PushNotification with one line under 200 characters, e.g. `🎬 "<title>" ready — video, thumbnail and YouTube/Facebook text are in the chat`.
+
+## Stage 7: After posting (when the user comes back with comments or numbers)
+- **Comments** (pasted or screenshotted): sort them first into questions, corrections, praise and bait, and say how many of each. Draft Bangla replies in the channel voice, under 30 words, answering in the first sentence. Reply to a few praise comments with something specific from each, not identical thank-yous. If a correction is right, say so plainly and thank them. Never reply to bait. Name the ONE comment to pin (the question most people share, not the nicest one) and note repeated questions as next video ideas. Never promise a video the user hasn't agreed to.
+- **Retention** (a YouTube Studio retention CSV, or the Facebook reel's retention points typed as `second,percent`): run `python3 tools/retention_bn.py <file.csv> --phrases work/phrases.json` from that video's project folder. Report the single biggest leak and one change for it: under 70 % at 3 s means the hook (rewrite beat 0/1 and re-score); a cliff names the line being spoken there (cut or re-hook that beat); a steady slide means faster beats. If retention is healthy and views are low, the problem is the title and thumbnail: re-run Stage 5's lint and offer a new pairing.
+- **Learnings.** Write what the numbers taught (which hook formula held, which proverb, which posting time) to the channel's strategy notes under a dated line, so the next idea list uses it.
+- **A week ahead** (on request): a 7-row table of day, proverb, working title, the hook formula, the either/or question and what already exists for it. Then one honest line on how many credits and hours that costs, and which day to drop first if the week goes wrong.
+
+Credits: hook scoring, pack linting, retention reading, the voice profile and the gate are adapted from github.com/Jakeschincariol/youtube-agent-skill (MIT).
 
 ## Engine notes (for editing the kit)
 - Passes: colour (MSAA HalfFloat) → normal + linear depth (material swap: world → normals, cards → alpha-tested mask with zero normal, sky/backdrops/blobs/soft FX hidden) → ink + grade (saturation, lift/gain, vignette, flash, fade) → 48-tap lens blur with a per-sample CoC test → screen. Fog is off during the ND pass. Shadows are PCF soft, centred per frame by `shadow.at`.
