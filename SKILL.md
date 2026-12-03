@@ -7,16 +7,31 @@ description: "Make a vertical animated Bangla cartoon short from a story hint, s
 
 The look: flat 2D bean-head cartoon characters (canvas cards, plum outlines) in a toon-shaded 3D Bengal world (rivers, nouka, mud huts, tin roofs, palms, banana trees, paddy fields) with black ink outlines, painted textures, depth of field and gliding cameras. The output is 1080x1920, 30 fps, exactly as long as the voiceover. The voice is never edited. Music and SFX are synthesized and sit at **50 % of the voice level**. Captions are in Bangla, burned in with correct conjunct shaping. Proven on the kit's worked example "মাঝি ও পণ্ডিত" (35 s, 9 shots, about 2 s per frame on CPU).
 
-## Retention rules (from the channel's own Facebook data: most viewers leave in the first 5 s)
-- **No slow intro.** The first frame is already the twist, or the funniest or scariest moment, with a big on-screen question. The first 3 s decide the video.
-- **Short and fast.** 30-45 s; the twist lands by about 75 % of the video, never in the last second.
-- **Proverb stories are the strongest format.** A প্রবাদ (proverb) revealed through a story held viewers 2-3x longer than other formats. Make that the default angle.
-- **Engineer shares.** Every video ends with a specific either/or question, both spoken and on screen. Every publishing pack includes a pinned comment and a share checklist.
-- **Daily, at one fixed time.** The publishing pack names the posting time, and the skill supports a daily scheduled run.
+## Channel rules (Bangladesh Vibes: its own YouTube analytics + YouTube's monetization policies)
+These apply to every video for this channel. They override any older or softer rule further down.
+- **Benchmark:** every video aims to beat **74 % average percentage viewed**. That is the channel's best: a 39 s video with 2,519 views and 74 % average retention.
+- **Length:** target **40 s**, hard maximum **50 s**, never over **55 s**. The channel's two videos over 70 s got 1 and 4 views. If the measured voice runs past 50 s, cut words from the script and regenerate the voice; never speed up or trim the audio.
+- **Structure, every video, no exceptions** (detailed in Stage 3):
+  1. **0-3 s, climax first.** Open on the most dramatic frame of the whole story (the boat already sinking, the cow already in danger), with a big character face and bright colours. Then cut to "কিন্তু একটু আগে…" and tell the story from the start. Never open on a calm scene, a title card or a slow introduction.
+  2. **3-20 s, fast build.** A new scene or camera angle every 2-3 s. No static shot longer than 3 s in the first half.
+  3. **About 20 s, second twist.** A surprise or mini-cliffhanger that resets attention.
+  4. **Payoff.** The proverb lands, shown as large on-screen Bangla text.
+  5. **Last 3 s, engagement screen** with all three on screen together: (a) an either/or question, e.g. "লালি এবার কাকে বাঁচাবে — হাঁস না মুরগি?"; (b) "Subscribe করুন 🔔"; (c) a share prompt that names a person, e.g. "যে বন্ধু সব কাজ ফেলে রাখে, তাকে পাঠাও 😂".
+- **Proverb stories** (প্রবাদের গল্প) are the default angle. Post daily at one fixed time.
+- **Originality (YouTube's inauthentic-content policy, monetization safety):**
+  - Every script is completely original. Folk tales and proverbs are inspiration only: always write a new twist, new dialogue and a new ending, never the standard version.
+  - No template reuse. Each video changes at least 3 of these from the previous one: setting, supporting characters, story structure, colour palette, music, voiceover style. Two consecutive videos must never feel like the same video with swapped characters. A recurring main character (like লালি) is a series and is fine; each episode's plot must be new.
+  - One specific human detail per story: a local reference, a current joke or a village-specific moment.
+  - Real sound design: ambience, character effects, and music that changes between scenes; never one flat background track.
+  - No copied content from other channels, ever. If a video looks generic or near-identical to an earlier one, regenerate it instead of delivering it.
+  - `tools/variety_check.py` enforces the 3-of-6 rule and repeated plots against the video log (Stage 3).
+- **Voice:** natural speed, energetic, with emotion and pacing that change with each story; never the same flat read twice.
+- **Disclosure:** the channel is stylized cartoon animation of fictional stories, which needs no altered/synthetic-content disclosure. If a video ever contains realistic-looking people, a real identifiable place, or anything that could pass for real footage, remind the user at delivery to tick the AI disclosure box at upload.
+- **Every video ships with** a Bangla title in the channel formula, exactly 3 hashtags (`#shorts #banglacartoon #বাংলাগল্প`), and a pinned comment that repeats the ending's either/or question (Stage 5).
 
 ## Rules
 - Write everything the viewer hears or reads in Bangla. Talk to the user in the language they use.
-- Stories, characters and shots are always original. Folk tales and pre-1929 literature are fine to retell in your own words. Don't use characters from modern authors (ফেলুদা, হিমু, মিসির আলি, টেনিদা, ব্যোমকেশ and the like), real living people, brand mascots or logos. Never recreate another creator's video.
+- Stories, characters and shots are always original. Folk tales, proverbs and pre-1929 literature are inspiration only: always a new twist, new dialogue and a new ending, never the standard version. Don't use characters from modern authors (ফেলুদা, হিমু, মিসির আলি, টেনিদা, ব্যোমকেশ and the like), real living people, brand mascots or logos. Never recreate another creator's video.
 - Treat religion, the Liberation War of 1971 and politics with respect. Don't mock any faith or community. Keep violence off screen and nothing graphic.
 - Present something as history only after a web search confirms it. Label every story as one of: history (ইতিহাস), disputed account, folk tale (লোককথা) or legend (কিংবদন্তি).
 - Never edit or re-time the voice. The picture follows the voice, and every visual reaction lands 0-3 frames before its word.
@@ -41,7 +56,7 @@ Requirements: Node 20+, Python 3 with numpy + Pillow, ffmpeg with libass, Playwr
 If a voiceover is attached, go to Stage 4. Use the script for timing if it came too, and ask for it if not: you can't hear audio.
 Otherwise ask one AskUserQuestion with up to three questions (or plain text if that tool is missing):
 1. **Starting point**: "আমি গল্পের আইডিয়া দেব" (hint) / "স্ক্রিপ্ট আছে" (script) / "ভয়েস রেডি" (voice ready) / "আইডিয়া দাও" (give me ideas).
-2. **Length**: 30 s (default) or 45 s. Facebook viewers drop off at 4-7 s, so offer nothing longer; make 60 s only if the user insists.
+2. **Length**: don't ask. Every video targets 40 s, hard maximum 50 s, never over 55 s, even if asked for longer (channel rule: videos over 70 s got 1 and 4 views). If the user insists on longer, explain the data once and keep it at 50 s.
 3. **Captions**: Bangla captions on (default, recommended for Shorts/Reels) or off.
 If the user already gave a hint, skip question 1 and go straight to Stage 2B.
 
@@ -55,39 +70,41 @@ Give exactly 10 numbered ideas in Bangla and ask the user to reply with a number
 - **নীতিকথা / পাঞ্চলাইন** (moral or punch line): the closing line the video will end on.
 - **কেন অ্যানিমেশনে জমবে**: 2-3 big visual moments.
 - **ধরন**: history / disputed / folk tale / legend.
+- **নতুন মোড়** (new twist): one line on how this differs from the standard telling (new twist, new ending).
+- **মানুষের ছোঁয়া** (human detail): the one specific local reference, current joke or village moment.
 
 Mix the 10 across these sources: folk tales (ঠাকুরমার ঝুলি, গোপাল ভাঁড়, মোল্লা নাসিরউদ্দিন, বীরবল, ঈশপ), the history of Bengal (Pala and Sultanate eras, বারো ভূঁইয়া, 1757 Plassey, Dhaka muslin, Shah Jalal's Sylhet, the Sundarbans), the origins of proverbs (প্রবাদের পেছনের গল্প), village life, river life, science and invention, animals (রয়েল বেঙ্গল টাইগার, ইলিশ) and lucky accidents. A good idea has one surprising story with a physical cause and effect you can show, an everyman hero, escalating stakes and a twist in the last line. Web-search the key facts of anything presented as true.
 
 ## Stage 2B: From the user's hint
-Turn the hint into **3 versions** in one reply: a different angle, tone or twist for each, each with শিরোনাম, হুক, টুইস্ট, নীতিকথা / পাঞ্চলাইন and ধরন. Ask which one to write (or "মিশিয়ে দাও", mix them). If the user says "just write it", write the strongest one. At least one of the 3 versions tells the hint as a proverb story (প্রবাদের গল্প) when any proverb fits honestly; mark it as recommended.
+Turn the hint into **3 versions** in one reply: a different angle, tone or twist for each, each with শিরোনাম, হুক, টুইস্ট, নীতিকথা / পাঞ্চলাইন and ধরন. Ask which one to write (or "মিশিয়ে দাও", mix them). If the user says "just write it", write the strongest one. At least one of the 3 versions tells the hint as a proverb story (প্রবাদের গল্প) when any proverb fits honestly; mark it as recommended. Every version rewrites its source with a new twist, new dialogue and a new ending, and names its human detail.
 
 ## Stage 3: The Bangla script
 Write narration only, with no stage directions in the spoken text.
 - **Language**: standard colloquial Bangla (চলিত ভাষা). Use regional Bangladeshi forms only when the user asks. Use no সাধু ভাষা unless it is a deliberate joke.
 - **Sentences**: short, 5-12 words, ending in দাঁড়ি (।), ? or !. Use commas where the narrator should breathe. Spell all numbers out in words (১৭৫৭ → সতেরোশো সাতান্ন), because the timing tool and the TTS both need words. Avoid abbreviations and English words unless a villager would really say them.
-- **Length**: plan about 2.5 Bangla words per second: 30 s ≈ 70-80 words, 45 s ≈ 110 (60 s ≈ 145-155 only on request), counting the closing line and the either/or question. This is a starting estimate. `bn_timing.py` prints the measured syllables per second; adjust future scripts to it.
-- **Structure: flash-forward, then rewind.** The video opens at its peak so the viewer has a reason to stay to the end. Times are for a 30 s video; scale them for longer ones.
-  0. **On-screen question (0-2.5 s), always.** A big Bangla question of 4-8 words, in two short lines, appears over the glimpse from the first frame, e.g. "কী এমন প্রশ্নে\Nপণ্ডিত চুপ?" (what question silenced the pandit?). It's the hook in text for people watching on mute. Write it in the script reply too.
-  1. **Glimpse (0-2 s), sentence 1.** Show the most dramatic moment of the payoff first: the crash, the shock, the reveal. The narration states the result without explaining it ("ঝড়ের মাঝে এক প্রশ্নে পণ্ডিতের সব অহংকার শেষ।", in the storm, one question finished all the pandit's pride). Never give away the answer or the final line.
-  2. **Question (2-5 s).** A rewind, then the open question that only the ending answers ("কী এমন প্রশ্ন? চলুন শুরু থেকে দেখি।", what question could that be? let's see from the start). Vary the wording every video; never reuse the same phrase.
-  3. **Fast setup (to about 35 %).** When, where, who, one concrete detail (নদীর নাম, গ্রামের নাম, মাস) and what's at stake. Someone doubts or mocks. Include one exaggeration joke.
-  4. **Re-hook (about 45 %).** One short line that reopens curiosity just as attention dips ("কিন্তু আসল খেলা তখনও বাকি…", but the real game was still ahead…), and a new visual such as a new place, a light change or a new character.
-  5. **Setback (55-70 %).** Pressure peaks and everything seems lost or won. "কিন্তু…", "আসলে…" or "তখনই…" brings in the real mechanism, often with an everyday analogy.
-  6. **Payoff.** The twist answers the glimpse's question. It's short and ironic. Where it fits, its wording echoes the first line, so the loop invites a rewatch.
-  7. **Closing line for everyone (always, the last words of the video).** One or two short sentences spoken to the viewer after the twist: the নীতিকথা (moral of the story) or a punch line that sums it up, e.g. "সেই থেকেই বিড়াল বাঘের মাসি। আর নীতিকথা হলো, যে গুরুকে ঠকাতে চায়, সে নিজেই ঠকে।" If the story explains a proverb or saying, name it here. Keep it warm and easy to repeat in the comments; never preachy, never mocking anyone. Count it in the word budget (about 10-15 words, 4-5 s). When you send the script, offer 3 options for this line so the user can pick.
-  
-  If the story has no visual peak to show first (a quiet, emotional tale), open on a striking image plus a question instead, and keep steps 3-7.
-  
-  **The closing line is never optional.** Every script, whatever its length, structure or tone, ends with a নীতিকথা or a punch line. That includes scripts the user brings themselves. If their script has none, write 3 options and ask which to add. Before sending any script, read only its last sentence: if it isn't a moral or a punch line someone would repeat in the comments, rewrite it.
-- **Either/or question (the last 3-4 s, always, after the closing line).** A specific choice between two sides of the story, both spoken and on screen. For example, "আপনি কোন দলে, মাঝি না পণ্ডিত? কমেন্টে লিখুন!" (Whose side are you on, the boatman or the pandit? Write in the comments!). Never write a vague "কেমন লাগলো?" (how did you like it?). The question goes after the নীতিকথা or punch line, which stays the last thing said about the story itself. Keep it under 10 words.
+- **Length**: plan about 2.5 Bangla words per second: **40 s ≈ 95-100 words**, counting the proverb and the end-screen question. Never write past about 120 words (50 s). This is a starting estimate; `bn_timing.py` prints the measured syllables per second, so adjust future scripts to it.
+- **Structure: climax first, then rewind. Every video, no exceptions.** Times are for a 40 s video.
+  0. **On-screen question (0-3 s), always.** A big Bangla question of 4-8 words in two short lines, over the climax from the first frame, e.g. "নৌকা ডুবছে,\Nমন্টু হাসছে কেন?". It's the hook for people watching on mute.
+  1. **Climax (0-3 s), sentence 1.** The single most dramatic frame of the whole story: the boat already sinking, the cow already in danger. Big character face, bright colours. The narration states the moment in one short line without explaining it. Never give away how it ends.
+  2. **"কিন্তু একটু আগে…" (about 3 s).** The rewind line, then cut to the start of the story. Never open on a calm scene, a title card or an introduction.
+  3. **Fast build (3-20 s).** Who, where, what's at stake, the human detail (one local reference, current joke or village moment), one exaggeration joke. Write short sentences so the picture can change scene or camera angle every 2-3 s.
+  4. **Second twist (about 20 s).** Something happens that the viewer didn't expect: a surprise or a mini-cliffhanger that resets attention. It must be an event, not just a "but wait" line.
+  5. **Setback and payoff (20-33 s).** Pressure peaks, then the twist answers the climax's question. Short and ironic. Where it fits, echo the first line so the loop invites a rewatch.
+  6. **The proverb lands (about 33-37 s).** The proverb (or the নীতিকথা / punch line it teaches) is spoken and shown as large on-screen Bangla text. Keep it warm and easy to repeat in the comments; never preachy, never mocking anyone. When you send the script, offer 3 options for this line.
+  7. **Engagement screen (the last 3 s), always.** Three things on screen together: (a) the either/or question, which is also spoken; (b) "Subscribe করুন 🔔"; (c) a share prompt that names a kind of person, e.g. "যে বন্ধু সব কাজ ফেলে রাখে, তাকে পাঠাও 😂". The question is a specific choice between two sides of this story, under 10 words, e.g. "লালি এবার কাকে বাঁচাবে — হাঁস না মুরগি?". Never a vague "কেমন লাগলো?". Only the question is spoken; the other two are on screen only. Write all three in the script reply.
+
+  **The proverb or closing line is never optional.** Every script, including ones the user brings, has one. If their script has none, write 3 options and ask which to add. If their script breaks the structure (calm opening, no second twist, no end screen), say which rule it breaks and offer the fix.
 - Never describe what the viewer already sees.
 
 **Hook first, scored.** Before writing the body, draft 5 hook pairs from 5 different formulas in `tools/hooks_bn.json`, one per line as `ON-SCREEN QUESTION || FIRST SPOKEN LINE` (beat 0 and beat 1). Run `python3 tools/hookscore_bn.py work/hooks.txt`. Fix the weakest property it names and re-score; build the script on the winner. The on-screen question and the spoken line carry the same promise in different words. Never open with filler (আজকের গল্প, চলুন শুনি, বন্ধুরা, অনেক দিন আগের কথা). A low score is a reason to look again, not a ban: the user can still pick another hook.
+
+**Originality check (before the script goes to the user).** Read the video log, the Project doc `claude/video-log.md` (Projects tool, `project_read`; save it locally as `work/video-log.md`, and create it if it doesn't exist). Write `work/fingerprint.json` for this video: title, main character, proverb, a one-line plot, setting, supporting characters, structure (hook formula + twist type), palette (light presets), music (segment styles), voice (voice + style), human detail. Run `python3 tools/variety_check.py work/fingerprint.json work/video-log.md`. If it fails, change the plan (at least 3 of the 6 dimensions, a new plot, a new local detail) and run it again. Never hand over a script that fails.
 
 Reply with:
 - The top 2 hooks with their scores and formula names (one line each), the winner marked.
 - The script in a copyable block, with the word count and estimated length.
 - The visual plan as a beat list, one line per beat: `beat — what is said — [ON SCREEN: what the viewer sees]`. A beat with nothing new to look at is a beat to cut or re-stage.
+- One fingerprint line: setting · supporting cast · structure · palette · music · voice style · human detail, and the variety check result.
 - The ask: **"স্ক্রিপ্ট ঠিক আছে? বললে ElevenLabs দিয়ে ভয়েস বানাই।"** (Is the script OK? Say so and I'll make the voice with ElevenLabs.)
 
 Revise until the user approves. The approved text is final: save it as `work/script.txt` and send exactly that text to the TTS, so the timing matches. Then go to Stage 3.5.
@@ -96,6 +113,7 @@ Revise until the user approves. The approved text is final: save it as `work/scr
 1. **Check the connection.** Search your tools with ToolSearch for `+ElevenLabs creative_generate_speech`. If it isn't there, call SearchMcpRegistry with `["elevenlabs"]`, then SuggestConnectors with the ElevenLabs result. Ask the user to connect it and reply when done: "ElevenLabs কানেক্ট করে জানান". If they'd rather not connect it, use the manual route below.
 2. **Pick a voice** with `creative_list_voices`: `languages: ["bn"]`, `use_cases: ["narrative_story"]`, plus the gender and age the story needs. Choose one yourself and say which; the user can switch voices in the player. Voice ids come only from this list, never from memory. Bangladeshi storytellers seen there include "Wasif – Natural Bangla Narrator", "VALF – Natural Bengali Story Narrator" and "Nawwab – The Narrator in Bangla".
 3. **Generate** with `creative_generate_speech`: `prompt` = the exact text of `work/script.txt` (v4 audio tags like `[laughs]` are allowed), `model_id: "eleven_v4"` (or `eleven_v3`), the chosen `voice_id`, and the default 2 takes. This spends the user's credits, about 1 credit per character per take (the 35 s demo cost 322 per take). Never call it again to retry. Keep the `flow_id`, `node_id` and both generation ids.
+   **Performance direction (every video):** natural speed, energetic, with emotion and pacing that follow this story. Put v4 audio tags in the TTS text where the story turns: e.g. `[excited]` on the climax, `[whispers]` on the rewind, `[gasps]` at the second twist, `[laughs]` on the gag, a warm slower read on the proverb. Choose a different delivery style (and tag mix, or voice) from the last video's fingerprint; never send the identical flat read twice. Tags are stripped from captions and timing automatically.
 4. **Let the user choose.** The speech player plays both takes and has a voice switcher. A switch starts another take and reaches you as widget context: read it, and don't generate again yourself. Ask: "কোন টেকটা নেব?" (Which take should I use?). Change the wording and generate again only when the user asks.
 5. **Fetch the chosen take.** Call `creative_get_generations(flow_id, [generation_id])` to get `full_res_url`, then run `curl -sS -m 120 -o voice.mp3 "<full_res_url>"` and check the file with `ffprobe`.
    - If the download fails (a 403 from the workspace network filter), don't try other routes. Give the user the flow link and ask them to download that take and upload it here.
@@ -118,17 +136,22 @@ Work through to the end without stopping. Ask only if the timing can't be resolv
 Save the script as `work/script.txt` (UTF-8). Then run `python3 tools/bn_timing.py voice.mp3 work/script.txt --out work [--align alignment.json]`.
 - With `--align`, the timing is exact. Without it, phrases split at । ? ! , ; and line breaks, durations come from Bangla aksharas (conjuncts and word-final schwa deletion are handled), and boundaries snap to real pauses with a DP. It held up on synthetic test speech with ±25 % word-speed jitter and mid-phrase breaths; still check the table on every real voice.
 - Check the printed table: pauses should fall at sentence ends. TOTAL = the `frames` value in `work/phrases.json`.
+- **Length gate:** if the voice is over 50 s, stop: cut words from the script, show the user the shorter script and regenerate the voice (it costs credits, so say so). Never build a video over 55 s.
 - Whisper is not a fallback for Bangla. It's poor at it, so don't install it.
 
 ### 4.2 Shot plan (`work/PLAN.md`, before any code)
 Make one row per shot: frames, words, location, light preset, camera move, characters (preset, pose, expression), FX and SFX cues.
-- Frame 0 is already the hook image. Usually one shot per phrase; merge tiny phrases into the next shot.
-- **Glimpse shot (sentence 1):** reuse the payoff's set and characters at the peak moment, with a different, tighter camera than the real payoff shot will use, so the ending still feels new. Grade it with `golden` or `monsoon` light. End it with a 6-frame white flash, a `rewind` SFX and a fast camera pull-back, then cut to the calm, normal-light opening of the story. In `scene.js`, write the glimpse as its own branch for the first frames: `frame()` may show any story time at any video frame.
+- **Frame 0 is the climax**: the story's most dramatic frame, a big character face (MCU or close-up), bright saturated colours. Never a calm establishing shot or a title card.
+- **Pace:** up to about 20 s, a cut or a clear camera-angle change every 2-3 s (60-90 frames); no shot holds longer than 3 s in the first half. Later shots may breathe up to about 4-5 s. Count it in PLAN.md.
+- **Second twist (about 20 s)** gets its own visual event: a character entrance, a new place, a light change, a sting and a camera kick.
+- **Palette:** pick light presets and set colours that differ from the last video's fingerprint.
+- **End screen (last 3 s):** a calm shot with the characters low or small in frame so the three end-screen lines read; the characters keep moving (idle, blinks), never a freeze.
+- **Climax shot (sentence 1):** reuse the payoff's set and characters at the peak moment, with a different, tighter camera than the real payoff shot will use, so the ending still feels new. Keep it bright and saturated (`golden` or `day`; `monsoon` only if the faces stay bright). End it with a 6-frame white flash, a `rewind` SFX and a fast camera pull-back, then cut to the calm, normal-light opening of the story. In `scene.js`, write the glimpse as its own branch for the first frames: `frame()` may show any story time at any video frame.
 - Illustrate every sentence literally. Props carry the jokes.
 - Vary shot sizes: hook MCU → wide reveal → two-shot → insert on the key object → reaction close-up → wide payoff.
 - Light marks story beats: `day` normal, `golden` warmth or ending, `dusk`/`night` mystery, `monsoon` trouble, `dawn` new start, `indoor` inside huts. A time jump gets a 6-frame white flash.
 - The twist line gets a sting: the music beat stops, the drone holds, a low hit plays and the camera pushes in with a roll. The physical payoff lands on the twist's final word.
-- The closing line gets its own shot: a calm wide of the payoff set (golden light) with the characters in their end poses, and the moral also shown as large on-screen Bangla text (besides the captions). The music returns softly under it to the end.
+- The closing line gets its own shot: a calm wide of the payoff set (golden light) with the characters in their end poses, and the proverb shown as large on-screen Bangla text (`--proverb` in captions). The music returns softly under it to the end.
 
 ### 4.3 Write `web/scene.js` (the only file you normally edit)
 Copy the structure of the worked example. Read it first; it is short.
@@ -163,24 +186,28 @@ Write `work/cues.json` in this shape: `{frames, fps, music:{style, bpm, start, s
 - Music styles: `folk` (dotara-style pluck, tabla/dhol-style drum, kartal, tanpura-style drone), `comic`, `tense`, `sad`. `stop` = the twist frame; the drone carries on to the end.
 - SFX: `whoosh, swish, thunk, pop, ting, sting, flash, splash, thunder, creak, snap, crash, footstep, boing, laugh_hit, rewind` (`rewind` goes on the jump back after the glimpse).
 - Ambience: `river, rain, birds, village, wind, night, market`.
+- **Real sound design, never one flat track:** `music` is a list with a new segment at each scene change (e.g. `tense` under the climax, `folk` or `comic` for the build, a stop and `sting` at the second twist, `sad` or soft `folk` under the proverb); ambience changes with each location; every gag or action gets a character SFX (`boing`, `pop`, `splash`, `footstep`, `laugh_hit`, `whoosh`). Use a different music mix from the last video's fingerprint.
 
 Run `python3 tools/audio.py work/cues.json work`, then `python3 tools/mix.py voice.mp3 work/music.wav work/sfx.wav --out work/mix.wav`. Confirm the printed levels: music must show −6.0 dB, and SFX must be at or below −6 dB with a peak ratio ≤ 0.70.
 Lock the picture timing before making sound. Any timing change means re-running audio.py and mix.py.
 
 ### 4.6 Captions (unless the user said no)
-Run `python3 tools/captions.py work/phrases.json out/captions.ass --style pop --overlay "0-2.5|<opening question with \N>" --overlay "<start>-<end>|<either/or question with \N>"`: chunks of 3 words with the spoken word in yellow, plus the two big on-screen questions in the top third. Take the closing question's times from the last phrase in `work/phrases.json`, and hold it to the last frame. Use `--style plain` for calm stories. Fonts: Hind Siliguri (default), `--font "Baloo Da 2"` for a playful look. `finish.sh` burns them in with `ass=…:shaping=complex`. libass must use complex shaping, or conjuncts like ব্যা and জানো break. Don't switch to the `subtitles=` filter.
+Run `python3 tools/captions.py work/phrases.json out/captions.ass --style pop --overlay "0-3|<opening question with \N>" --proverb "<start>-<end>|<proverb with \N>" --endcard "<T-3>-<T>|<either/or question with \N>|Subscribe করুন 🔔|<share prompt with \N>"`, where T is the video length in seconds. This gives 3-word chunks with the spoken word in yellow, the opening question in the top third, the proverb large in the middle when it is spoken (times from its phrase in `work/phrases.json`), and the three-part end screen held to the last frame (word captions are hidden under it). Emoji burn in as white outline glyphs. Use `--style plain` for calm stories. Fonts: Hind Siliguri (default), `--font "Baloo Da 2"` for a playful look. `finish.sh` burns them in with `ass=…:shaping=complex`. libass must use complex shaping, or conjuncts like ব্যা and জানো break. Don't switch to the `subtitles=` filter.
 
 ### 4.7 Render and finish
 - Run `node tools/render.mjs frames "0-<TOTAL-1>"` with Bash `run_in_background`, and watch progress. `RESUME=1` continues after an interruption, and `SCALE=0.5` gives a quick draft. Expect about 1.5-3 s per frame on CPU, so a 35 s video takes about 30 min. Don't run heavy Python at the same time on small machines.
 - Run `bash tools/finish.sh "<Title>"`. It applies one gain to about −14 LUFS plus a −1 dBFS limiter, encodes H.264 CRF 17 + stereo AAC (`-ac 2`, so a mono voice still plays on both channels), burns captions, runs freeze/black and loudness QA, and writes `out/qa_sheet.jpg`. Look at the sheet. A frozen span ≥ 0.4 s, any black frame, or an empty shot needs a fix; re-render only the affected frames.
+- **Check against the channel rules before delivering:** length ≤ 50 s (never deliver over 55 s); frame 0 is the climax with a big face; no shot over 3 s before about 20 s; a second twist at about 20 s; the proverb on screen; the end screen with all three parts in the last 3 s. Put the QA sheet next to the previous video's: if this one looks generic or near-identical, rework the sets, palette and staging and re-render instead of delivering.
 - Deliver the MP4 with SendUserFile, with a few lines on what each shot shows. Offer tweaks, a caption style change, or the next idea.
+- **Disclosure reminder:** if the video contains realistic-looking people, a real identifiable place, or anything that could pass for real footage, tell the user: "আপলোডের সময় 'Altered or synthetic content' বক্সে টিক দিন" (tick the AI disclosure box at upload). For the usual stylized cartoon of a fictional story, no disclosure is needed, so say nothing.
+- **Log it:** run `python3 tools/variety_check.py work/fingerprint.json work/video-log.md --append` and write `work/video-log.md` back to the Project doc `claude/video-log.md`, so the next video is checked against this one.
 
 ## Stage 5: Publishing pack (always, right after the MP4)
 Write `out/publish.md` and send it together with the two thumbnails (SendUserFile). Also paste its text in the reply so the user can copy it straight away. Use the user's channel or page name wherever it fits. Never present a folk tale as history.
 
 1. **YouTube**
-   - **Title**: Bangla, at most 60 characters, with the proverb or the hook's subject inside the first 40 (that's all a phone feed shows). Use a curiosity line built on the hook or twist, without giving the twist away. Add no `#Shorts` to the title. For a proverb story, put the proverb's words in the title: people search the proverb.
-   - **Description**: 2-3 Bangla lines that set up the story but don't spoil the ending. The first two lines are the search snippet: they must contain the words of the title's search query. Then the নীতিকথা from the closing line. Then one line giving the story type (লোককথা, ইতিহাস or কিংবদন্তি), then "আরও গল্পের জন্য চ্যানেলটি সাবস্ক্রাইব করুন" (subscribe to the channel for more stories). End with 3-5 hashtags, `#Shorts` first; YouTube shows the first three above the title.
+   - **Title** (channel formula): Bangla script only. Question or twist first + the main character's name + exactly one emoji, e.g. "বই পড়ে নৌকা বানাল মন্টু, তবু প্রথম দিনেই ডুবল কেন? 🚣". Keep it under about 60 characters with the character's name inside the first 40. Don't give the twist away. No hashtags in the title.
+   - **Description**: 2-3 Bangla lines that set up the story but don't spoil the ending. The first two lines are the search snippet: they must contain the words of the title's search query. Then the নীতিকথা from the closing line. Then one line giving the story type (লোককথা, ইতিহাস or কিংবদন্তি), then "আরও গল্পের জন্য চ্যানেলটি সাবস্ক্রাইব করুন" (subscribe to the channel for more stories). End with exactly these 3 hashtags and no others: `#shorts #banglacartoon #বাংলাগল্প`. Never `#reels` on YouTube.
    - **Tags**: 10-15, mixing Bangla and English: বাংলা গল্প, বাংলা কার্টুন, লোককথা, story-specific words, bangla cartoon, bangla golpo, and the channel name.
    - **Settings**: category Film & Animation. "Made for kids" is a legal choice the creator makes: ask once if you don't know it, and never decide it yourself.
 2. **Thumbnails** (sticker style: scene behind, big characters with a white outline, bold outlined Bangla title). Write two configs and render each with `node tools/thumbnail.mjs <config.json> <out.jpg>`:
@@ -195,8 +222,8 @@ Write `out/publish.md` and send it together with the two thumbnails (SendUserFil
    
    Look at both images. Re-render if a face is cut, the text touches a character, or the title runs past 3 lines.
 3. **Facebook Reel**: the caption is a 1-2 line Bangla hook, then the নীতিকথা or punch line on its own line (💡 before a moral), then a question that invites comments (e.g. "আপনি হলে কী উত্তর দিতেন?", what would you have answered?), then 3-5 hashtags including the page's own tag. Add a short feed-post version (2-3 lines) for sharing to the page.
-4. **Pinned comment**: the either/or question again, plus the proverb or moral, e.g. "📌 আপনি কোন দলে: মাঝি না পণ্ডিত? 💡 <নীতিকথা>" (whose side are you on: the boatman or the pandit?). The user posts it and pins it right after publishing.
-4b. **Lint the pack.** Write the pack fields to `work/pack.json` (`yt_title`, `yt_description`, `yt_tags`, `thumb_text` with `\n` between lines, `fb_caption`, `pinned_comment`, `question`, `proverb`) and run `python3 tools/pack_lint.py work/pack.json`. It checks the title and thumbnail as one click surface (the thumbnail must not repeat the title's words, at most 4 words, 2 lines), title cuts at 40/60, the description's first lines echo the title, Bangla + banglish tags, the Facebook fold, the either/or question and the pinned comment. Fix every `x` before sending. Also write the 3 search queries this video should win and check the title contains their words; if it doesn't, change the title, not the description.
+4. **Pinned comment**: the same either/or question from the end screen, in Bangla (a 📌 before it is fine), e.g. "📌 লালি এবার কাকে বাঁচাবে — হাঁস না মুরগি?". The user posts it and pins it right after publishing.
+4b. **Lint the pack.** Write the pack fields to `work/pack.json` (`yt_title`, `yt_description`, `yt_tags`, `thumb_text` with `\n` between lines, `fb_caption`, `pinned_comment`, `question`, `proverb`, `character`) and run `python3 tools/pack_lint.py work/pack.json`. It checks the title and thumbnail as one click surface (the thumbnail must not repeat the title's words, at most 4 words, 2 lines), title cuts at 40/60, the description's first lines echo the title, Bangla + banglish tags, the Facebook fold, the either/or question and the pinned comment. Fix every `x` before sending. Also write the 3 search queries this video should win and check the title contains their words; if it doesn't, change the title, not the description.
 5. **Share checklist (first hour)**: share the Reel to your own profile, then to 2-3 Bangla story or folk-tale groups. Suggest the type of group, never named groups you haven't verified. Add a one-line share text for groups that doesn't read as spam. Reply to the first comments within the hour.
 6. **Posting time**: daily at one fixed time. Use the time the user set; if none is set yet, ask once and suggest an evening slot such as 8:30 PM Bangladesh time, since the user's own Page insights are the real guide.
 7. **Publishing**: the user publishes by hand from the pack. Don't upload anywhere unless they ask.
@@ -234,7 +261,7 @@ Write `out/publish.md` and send it together with the two thumbnails (SendUserFil
 
 ## Stage 7: After posting (when the user comes back with comments or numbers)
 - **Comments** (pasted or screenshotted): sort them first into questions, corrections, praise and bait, and say how many of each. Draft Bangla replies in the channel voice, under 30 words, answering in the first sentence. Reply to a few praise comments with something specific from each, not identical thank-yous. If a correction is right, say so plainly and thank them. Never reply to bait. Name the ONE comment to pin (the question most people share, not the nicest one) and note repeated questions as next video ideas. Never promise a video the user hasn't agreed to.
-- **Retention** (a YouTube Studio retention CSV, or the Facebook reel's retention points typed as `second,percent`): run `python3 tools/retention_bn.py <file.csv> --phrases work/phrases.json` from that video's project folder. Report the single biggest leak and one change for it: under 70 % at 3 s means the hook (rewrite beat 0/1 and re-score); a cliff names the line being spoken there (cut or re-hook that beat); a steady slide means faster beats. If retention is healthy and views are low, the problem is the title and thumbnail: re-run Stage 5's lint and offer a new pairing.
+- **Retention** (a YouTube Studio retention CSV, or the Facebook reel's retention points typed as `second,percent`): run `python3 tools/retention_bn.py <file.csv> --phrases work/phrases.json` from that video's project folder. Compare the average percentage viewed with the channel benchmark (74 %), then report the single biggest leak and one change for it: under 70 % at 3 s means the hook (rewrite beat 0/1 and re-score); a cliff names the line being spoken there (cut or re-hook that beat); a steady slide means faster beats. If retention is healthy and views are low, the problem is the title and thumbnail: re-run Stage 5's lint and offer a new pairing.
 - **Learnings.** Write what the numbers taught (which hook formula held, which proverb, which posting time) to the channel's strategy notes under a dated line, so the next idea list uses it.
 - **A week ahead** (on request): a 7-row table of day, proverb, working title, the hook formula, the either/or question and what already exists for it. Then one honest line on how many credits and hours that costs, and which day to drop first if the week goes wrong.
 
