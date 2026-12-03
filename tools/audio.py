@@ -7,6 +7,10 @@ cues.json:
   "sfx": [[262, "flash"], [598, "thunder"], [1000, "splash"], [575, "sting"]],
   "ambience": [["river", 0, 1060], ["rain", 600, 868], ["birds", 0, 590]] }
 
+"music" may also be a LIST of segments, one per scene, so the score changes with the story:
+  [{"style": "tense", "from": 0, "to": 90, "bpm": 110}, {"style": "folk", "from": 90, "to": 640},
+   {"style": "comic", "from": 640, "to": 900, "key": "G"}, {"style": "sad", "from": 900, "to": 1140}]
+  Each segment gets its own drone that fades in and out; only the last one carries on to the end.
 music styles: folk (dotara pluck + tabla-ish dhol + tanpura drone, Bengali folk/baul feel),
               comic (bouncy pizzicato + woodblock), tense (low drone + heartbeat), sad (slow flute-like + drone).
 sfx kinds: whoosh, thunk, pop, ting, sting, flash, splash, thunder, creak, snap, crash, footstep, boing, laugh_hit, swish, rewind.
@@ -176,8 +180,17 @@ def write(path, x):
 def main():
     cues = json.load(open(sys.argv[1], encoding="utf-8")); out = sys.argv[2] if len(sys.argv) > 2 else "work"
     fps = cues.get("fps", 30); total = cues["frames"] / fps
-    m = cues.get("music", {"style": "folk"}); m["fps"] = fps
-    mus = music(m, total)[: int(total * SR)]
+    m = cues.get("music", {"style": "folk"})
+    if isinstance(m, dict): m = [m]
+    mus = np.zeros(int(total * SR) + SR)
+    for k, seg in enumerate(m):                      # one segment per scene: music changes between scenes
+        seg = dict(seg, fps=fps)
+        if "from" in seg: seg["start"] = seg["from"]
+        if "to" in seg: seg["stop"] = seg["to"]
+        seg.setdefault("seed", 3 + k)
+        if k < len(m) - 1: seg.setdefault("drone_to_end", False)
+        mus += music(seg, total)[: len(mus)]
+    mus = mus[: int(total * SR)]
     fx = np.zeros(int(total * SR) + SR * 3)
     for f, kind in cues.get("sfx", []): put(fx, sfx(kind), f / fps)
     for kind, a, b in cues.get("ambience", []):

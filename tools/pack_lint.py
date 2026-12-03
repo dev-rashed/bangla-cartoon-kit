@@ -10,8 +10,14 @@ work/pack.json:
   "thumb_text": "line one\\nline two",
   "fb_caption": "...", "pinned_comment": "...",
   "question": "the either/or question spoken at the end",
-  "proverb": "the proverb, if this is a proverb story (optional)"
+  "proverb": "the proverb, if this is a proverb story (optional)",
+  "character": "the main character's name, e.g. মন্টু (required: it goes in the title)"
 }
+
+Channel rules (Bangladesh Vibes, from its own YouTube analytics):
+  title = Bangla script only; question or twist first + character name + exactly one emoji
+  description hashtags = exactly #shorts #banglacartoon #বাংলাগল্প, never #reels on YouTube
+  pinned comment = the same either/or question as the ending
 
 The title and the thumbnail are ONE click surface: the thumbnail must say what the title does not.
 Pairing rules and the "ship it, or change it?" gate are adapted from title.py in
@@ -48,9 +54,18 @@ def lint(p):
         head = t[:40]
         if n > 40: ok("YouTube title", f'phone feed shows about "{head.rsplit(" ", 1)[0]}..." - the subject must survive in that')
         if any(w in VAGUE for w in W.findall(t)): bad("YouTube title", "vague adjective - use a role, an object or a number")
-        if len(EMOJI.findall(t)) > 1: bad("YouTube title", "more than one emoji")
+        ne = len(EMOJI.findall(t))
+        if ne != 1: bad("YouTube title", f"{ne} emoji - the channel formula uses exactly one")
+        if re.search(r"[A-Za-z]", t): bad("YouTube title", "Latin letters - the title is Bangla script only")
+        if "#" in t: bad("YouTube title", "hashtag in the title - hashtags go in the description")
+        if not re.search(r"(\?|কেন|কীভাবে|কী |কিন্তু|তবু|অথচ|উল্টো)", t[:int(len(t) * 0.75) + 2]):
+            bad("YouTube title", "no question or twist up front (formula: question/twist + name + emoji)")
+        ch = (p.get("character") or "").strip()
+        if not ch: bad("YouTube title", "pack has no 'character' - the main character's name must be in the title")
+        elif ch not in t: bad("YouTube title", f"character name '{ch}' is not in the title")
+        else: ok("YouTube title", f"names {ch}")
         if p.get("proverb") and not any(same(a, b) for a in words(p["proverb"]) for b in words(t)):
-            bad("YouTube title", "proverb story, but no proverb word in the title - people search the proverb")
+            ok("YouTube title", "note: no proverb word in the title; fine, but the description should carry it")
 
     th = (p.get("thumb_text") or "").strip()
     if not th: bad("Thumbnail", "missing thumbnail text")
@@ -68,8 +83,12 @@ def lint(p):
     else:
         first = [l for l in d.splitlines() if l.strip()][:2]
         if first and len(first[0]) > 120: bad("YouTube description", "first line runs past the '...more' fold - lead with what the story gives")
-        tags_in = re.findall(r"#\S+", d)
-        if len(tags_in) > 15: bad("YouTube description", f"{len(tags_in)} hashtags - over 15 and YouTube ignores all of them")
+        tags_in = [x.lower() for x in re.findall(r"#\S+", d)]
+        want = ["#shorts", "#banglacartoon", "#বাংলাগল্প"]
+        if sorted(tags_in) != sorted(want):
+            bad("YouTube description", f"hashtags must be exactly {' '.join(want)} (found: {' '.join(tags_in) or 'none'})")
+        else: ok("YouTube description", "the 3 channel hashtags")
+        if "#reels" in tags_in: bad("YouTube description", "#reels on YouTube - never")
         if not any(same(a, b) for a in words(" ".join(first)) for b in words(t)):
             bad("YouTube description", "first two lines share no words with the title - the search snippet will not match")
         else: ok("YouTube description", "first lines echo the title's search words")
@@ -100,6 +119,9 @@ def lint(p):
     if not pc: bad("Pinned comment", "missing")
     else:
         if not EITHER.search(pc) and "?" not in pc: bad("Pinned comment", "pin a question people answer, not a thank-you")
+        q0 = re.sub(r"[^\u0980-\u09FF]", "", p.get("question") or "")
+        if q0 and q0 not in re.sub(r"[^\u0980-\u09FF]", "", pc):
+            bad("Pinned comment", "must be the same either/or question as the ending")
         if len(words(pc)) > 30: bad("Pinned comment", "over 30 words")
         ok("Pinned comment", "present")
 
